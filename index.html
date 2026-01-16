@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <title>相位查看器 - limitless</title>
+    <link rel="stylesheet" href="css.css">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <!-- <script src="/mathjax/tex-chtml.js" id="MathJax-script" async></script> -->
+    <!-- <link rel="icon" href="/limitless_32.ico" type="image/x-icon"> -->
+</head>
+
+<body>
+    <div id="mainContainer">
+        <div id="canvasPanel">
+            <canvas id="lissajousCanvas" width="2048" height="2048"></canvas>
+        </div>
+
+        <div id="controlsPanel">
+            <h1>相位查看器</h1>
+            <p>相位查看器是一个用于观察和分析音频信号的工具，通过绘制李萨如曲线来展示音频的频率和相位关系。你可以选择不同的音频文件进行测试，并调整显示长度、速度阈值以及线条颜色等参数。</p>
+            <div id="controls">
+                <div class="control-group">
+                    <label for="fileInput">选择音频文件:</label>
+                    <input type="file" id="fileInput" accept="audio/*" style="flex-grow: 1;">
+                </div>
+                <div class="control-group">
+                    <label for="playPauseButton">播放控制:</label>
+                    <button id="playPauseButton" disabled>播放</button>
+                </div>
+                <div class="control-group">
+                    <label for="progressBar">播放进度:</label>
+                    <input type="range" id="progressBar" value="0" max="1000" disabled style="flex-grow: 1;">
+                </div>
+                <div class="control-group">
+                    <label for="displayLengthSlider">显示长度:</label>
+                    <input type="range" id="displayLengthSlider" min="50" max="10000" value="2048">
+                    <span id="displayLengthValue" style="min-width: 40px; text-align: right;">2048</span>
+                </div>
+                <div class="control-group">
+                    <label for="speedThresholdSlider">速度阈值:</label>
+                    <input type="range" id="speedThresholdSlider" min="0" max="1" step="0.01" value="1.0">
+                    <span id="speedThresholdValue" style="min-width: 40px; text-align: right;">1.00</span>
+                </div>
+                <div class="control-group">
+                    <label for="lineAlphaSlider">荧光亮度:</label>
+                    <input type="range" id="lineAlphaSlider" min="0.1" max="1" step="0.01" value="0.5">
+                    <span id="lineAlphaValue" style="min-width: 40px; text-align: right;">0.50</span>
+                </div>
+                <div class="control-group">
+                    <label for="lineWidthSlider">光斑半径:</label>
+                    <input type="range" id="lineWidthSlider" min="0.5" max="30" step="0.5" value="3.5">
+                    <span id="lineWidthValue" style="min-width: 40px; text-align: right;">3.5</span>
+                </div>
+                <div class="control-group">
+                    <label for="lineColorPicker">荧光颜色:</label>
+                    <input type="color" id="lineColorPicker" value="#00A2E8">
+                </div>
+                <div class="control-group">
+                    <label for="canvasBgColorPicker">背景颜色:</label>
+                    <input type="color" id="canvasBgColorPicker" value="#1E1E1E">
+                </div>
+                <div class="control-group">
+                    <label for="gridToggle">显示网格:</label>
+                    <label class="simple-switch" id="gridToggleLabel">
+                        <input type="checkbox" id="gridToggle" checked>
+                        <span class="mysteriousToggle" id="gridToggleLabel2"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="audioDetails" class="info-area">音频信息将显示在这里...</div>
+            <div id="playStatus" class="info-area">请选择一个音频文件开始...</div>
+            <div id="errorMessage" class="info-area"> - </div>
+            <div id="shuomingshu">
+                <h2>说明书</h2>
+                <p>1. 选择一个音频（可以是flac，wav或者mp3），之后会自动解码。</p>
+                <p>2. 如果解码成功，点击播放按钮，将开始播放音频。</p>
+                <p>3. 可以通过进度条实时控制播放进度。</p>
+                <p>4. 通过调整历史点迹长度，可以模拟“模拟示波器”荧光的消失速度，越长的显示长度，将具备越持久的荧光效果。</p>
+                <p>5. 速度阈值是将移动速度过快的那些线条截断。越低，则那些瞬间移动的线条越消失。因为现在这个版本模拟“模拟示波器”的快速拖尾效果不太好，那些很快的线条仍然很明显，和实际存在较大差距，只能增加一个滑动条人工设置一下了。调一调出来的效果差不多。</p>
+                <p>6. 荧光亮度给出绘制一次线条的透明度，赋予较低的值，使得多个线条叠加后更明亮。</p>
+                <p>7. 光斑半径调整荧光线条的粗细。</p>
+                <p>8. 荧光颜色就是...荧光的颜色...</p>
+                <p>9. 背景颜色就是...背景的颜色.........</p>
+                <p>10. 显示网格可以模拟一个类似于示波器上的坐标参考线。</p>
+                <h2>隐私提示</h2>
+                <p>您上传的音频文件都是本地处理的。不会有任何数据被发送到服务器。加载完成后，这个网页完全可以断网运行。</p>
+                <hr>
+                <div style="height: 20px;"></div>
+                <!-- <div class="container_que"><a href="/"><img src="/newletc.png" alt="LETC logo" style="width: 50%;"></a></div> -->
+                <!-- <p style="text-align: center;"><a href="/">回到主页</a> | <a href="/?p=39">关于我们</a> | <a href="/?p=37">隐私协议</a></p> -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js.js"></script>
+</body>
+
+</html>
